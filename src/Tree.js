@@ -200,15 +200,6 @@ export default class Tree {
         this.#preOrderForEachRecur(callback, node.right);
     }
 
-    #preOrderForEachNodeRecur(callback, node) {
-        if (node == null) return;
-
-        callback(node);
-
-        this.#preOrderForEachNodeRecur(callback, node.left);
-        this.#preOrderForEachNodeRecur(callback, node.right);
-    }
-
     inOrderForEach(callback) {
         if (!callback || typeof callback !== 'function') {
             throw new Error('Callback is required.');
@@ -287,53 +278,48 @@ export default class Tree {
             return undefined;
         }
 
-        const node = this.#getNode(value);
+        // const node = this.#getNode(value);
         
-        return this.#depthRecur(this.root, node).pointed;
+        return this.#depthRecur(value, this.root, 0);
     }
 
-    #depthRecur(root, targetNode) {
-        let left = 0;
-        let right = 0;
-        let pointed = 0;
+    #depthRecur(value, node, depthCount) {
 
-        if (root.left) {
-            left += 1;
-
-            if (root.left == targetNode) {
-                pointed = left;
-                return {
-                    'right': right,
-                    'left': left, 
-                    'pointed': pointed     
-                };
-            }
-
-            left += this.#depthRecur(root.left).pointed;
+        if (value == node.data) {
+            return depthCount;
         }
 
-        if (root.right) {
-            right += 1;
-
-            if (root.right == targetNode) {
-                pointed = right;
-                return {
-                    'right': right,
-                    'left': left,     
-                    'pointed': pointed
-                };
+        if (value < node.data) {
+            if (!node.left) {
+                return -1;
             }
 
-            right += this.#depthRecur(root.right).pointed;
+            return this.#depthRecur(value, node.left, depthCount + 1);
         }
 
-        return {
-            'right': right,
-            'left': left,     
-            'pointed': pointed
-        };
+        if (value >= node.data) {
+            if (!node.right) {
+                return -1;
+            }
+
+            return this.#depthRecur(value, node.right, depthCount + 1);
+        }
+
     }
 
+    isBalanced() {
+        const data = this.#heightRecur(this.root);
 
+        return data.left == data.right || data.left - 1 == data.right || data.left == data.right - 1;
+    }
+
+    rebalance() {
+        const array = [];
+        const pushCallback = (node) => array.push(node);
+
+        this.#inOrderForEachRecur(pushCallback, this.root);
+
+        this.root = this.#buildTree(array);
+    }
 
 }
